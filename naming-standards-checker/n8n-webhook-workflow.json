@@ -1,0 +1,42 @@
+{
+  "name": "Naming Standards Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "validate-naming",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [200, 300],
+      "id": "webhook-start",
+      "name": "Webhook Start"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract files from webhook payload\nconst files = [];\nconst folderName = $json.folderName || 'web-upload';\n\n// Process uploaded files\nfor (const [key, value] of Object.entries($json)) {\n  if (key.startsWith('file_') && value) {\n    const fileType = key.split('_')[1]; // pf, xml, or xdt\n    files.push({\n      type: fileType,\n      name: value.filename || `file.${fileType}`,\n      data: value.data || value\n    });\n  }\n}\n\nreturn files.map(file => ({\n  json: {\n    fileType: file.type,\n    fileName: file.name,\n    fileData: file.data,\n    folderName\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [400, 300],
+      "id": "process-files",
+      "name": "Process Files"
+    }
+  ],
+  "connections": {
+    "Webhook Start": {
+      "main": [
+        [
+          {
+            "node": "Process Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
